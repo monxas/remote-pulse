@@ -7,7 +7,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rp_server.models import Host
+from rp_server.models import AgentVersion, Host
 
 
 @pytest.mark.asyncio
@@ -157,3 +157,81 @@ async def test_heartbeat_reconciles_agent_version(
     host = (await test_db.execute(stmt)).scalar_one()
     await test_db.refresh(host)
     assert host.agent_version == "1.0.2"
+
+
+async def _enroll(client: AsyncClient, token: str) -> str:
+    response = await client.post(
+        "/v1/enroll",
+        json={
+            "token": token,
+            "hostname": "test-host",
+            "group": "test-group",
+            "host_fingerprint": "abc123",
+            "os": "linux",
+            "arch": "x86_64",
+            "agent_version": "0.1.0",
+        },
+    )
+    assert response.status_code == 201
+    return response.json()["host_id"]
+
+
+async def _agent_version(db: AsyncSession, host_id: str) -> str | None:
+    db.expire_all()
+    row = await db.get(AgentVersion, uuid.UUID(host_id))
+    return row.agent_version if row else None
+
+
+@pytest.mark.asyncio
+@pytest.mark.filterwarnings("error::RuntimeWarning")
+async def test_agent_versions_are_persisted(
+    client: AsyncClient,
+    test_db: AsyncSession,
+    enrollment_token: str,
+) -> None:
+    """heartbeat, version-handshake and rollback all upsert agent_versions.
+
+    Regression for homelab-infra#906: ``db.merge`` was not awaited, so the row
+    was never written and every worker logged "coroutine ... never awaited".
+    """
+    host_id = await _enroll(client, enrollment_token)
+
+    response = await client.post(
+        "/v1/heartbeat",
+        json={"host_id": host_id, "cpu_pct": 1.0, "mem_pct": 2.0, "agent_version": "1.0.2"},
+    )
+    assert response.status_code == 200
+    assert await _agent_version(test_db, host_id) == "1.0.2"
+
+    response = await client.post(
+        "/v1/agent/version-handshake",
+        json={
+            "host_id": host_id,
+            "agent_version": "1.1.0",
+            "api_compat_min": "0.1.0",
+            "api_compat_max": "1.0.0",
+        },
+    )
+    assert response.status_code == 200
+    assert await _agent_version(test_db, host_id) == "1.1.0"
+
+    response = await client.post(
+        "/v1/agent/rollback",
+        json={"host_id": host_id, "from_version": "1.1.0", "to_version": "1.0.2", "reason": "test"},
+    )
+    assert response.status_code == 200
+    assert await _agent_version(test_db, host_id) == "1.0.2"
+
+
+@pytest.mark.asyncio
+async def test_version_handshake_rejects_bad_host_id(client: AsyncClient) -> None:
+    response = await client.post(
+        "/v1/agent/version-handshake",
+        json={
+            "host_id": "nope",
+            "agent_version": "1",
+            "api_compat_min": "0",
+            "api_compat_max": "1",
+        },
+    )
+    assert response.status_code == 400
