@@ -1,6 +1,7 @@
 """Heartbeat endpoint for agent health reporting."""
 
 import logging
+import uuid
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -20,6 +21,17 @@ from rp_server.schemas import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1", tags=["heartbeat"])
+
+
+def _host_uuid(host_id: object) -> uuid.UUID:
+    """host_id from the untyped JSON endpoints; agent_versions.host_id is a UUID column."""
+    try:
+        return uuid.UUID(str(host_id))
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid host_id"
+        ) from exc
+
 
 OptionalTsIdentity = Annotated[TailscaleIdentity | None, Depends(tailscale_identity_optional)]
 
@@ -104,7 +116,7 @@ async def receive_heartbeat(
         api_compat_max="1.0.0",  # TODO: Parse from Sec-RP-Agent-Version header
         last_check=now,
     )
-    db.merge(agent_ver)
+    await db.merge(agent_ver)
 
     await db.commit()
 
@@ -245,13 +257,13 @@ async def version_handshake(
 
     # Update agent_versions
     agent_ver = AgentVersion(
-        host_id=host_id,
+        host_id=_host_uuid(host_id),
         agent_version=agent_version,
         api_compat_min=api_compat_min,
         api_compat_max=api_compat_max,
         last_check=datetime.now(UTC),
     )
-    db.merge(agent_ver)
+    await db.merge(agent_ver)
     await db.commit()
 
     return {"status": "ok"}
@@ -284,13 +296,13 @@ async def report_rollback(
     # Update agent_versions to reflect rollback
     if host_id and to_version:
         agent_ver = AgentVersion(
-            host_id=host_id,
+            host_id=_host_uuid(host_id),
             agent_version=to_version,
             api_compat_min="0.1.0",  # Stub
             api_compat_max="1.0.0",  # Stub
             last_check=datetime.now(UTC),
         )
-        db.merge(agent_ver)
+        await db.merge(agent_ver)
         await db.commit()
 
     return {"status": "ok"}
