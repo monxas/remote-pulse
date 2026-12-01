@@ -173,9 +173,9 @@
           {#if hook.failure_count >= 10}
             <Badge variant="danger" class="ml-2">Auto-disabled</Badge>
           {:else if hook.failure_count > 0}
-            <span class="text-danger-text ml-2"
-              >({hook.failure_count} consecutive failure{hook.failure_count === 1 ? '' : 's'})</span
-            >
+            <span class="text-danger-text ml-2">
+              ({hook.failure_count} consecutive failure{hook.failure_count === 1 ? '' : 's'})
+            </span>
           {/if}
         </p>
       {/if}
@@ -308,9 +308,9 @@
                   {/if}
                 </td>
                 <td class="px-4 py-2">
-                  <code class="text-muted font-mono text-[10px] break-all" title={d.delivery_id}
-                    >{d.delivery_id.slice(0, 8)}…</code
-                  >
+                  <code class="text-muted font-mono text-[10px] break-all" title={d.delivery_id}>
+                    {d.delivery_id.slice(0, 8)}…
+                  </code>
                 </td>
                 <td class="px-4 py-2 text-xs">
                   {#if d.error}

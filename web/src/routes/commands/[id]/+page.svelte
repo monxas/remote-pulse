@@ -107,8 +107,10 @@
             on
             <a
               class="text-accent-text font-mono hover:underline"
-              href={resolve('/hosts/[id]', { id: cmd.host_id })}>{cmd.host_hostname}</a
+              href={resolve('/hosts/[id]', { id: cmd.host_id })}
             >
+              {cmd.host_hostname}
+            </a>
             ·
             <RelativeTime iso={cmd.issued_at} class="font-mono" />
           </span>
@@ -131,9 +133,9 @@
           {/if}
           Approve
         </Button>
-        <Button variant="outline" onclick={() => (rejectOpen = true)}
-          ><X class="size-4" aria-hidden="true" /> Reject</Button
-        >
+        <Button variant="outline" onclick={() => (rejectOpen = true)}>
+          <X class="size-4" aria-hidden="true" /> Reject
+        </Button>
       {/if}
       {#if canRetry}
         <Button onclick={() => $retry.mutate(cmd.id)} disabled={$retry.isPending}>
@@ -292,8 +294,10 @@
           <Button
             variant="outline"
             onclick={() => (rejectOpen = false)}
-            disabled={$reject.isPending}>Cancel</Button
+            disabled={$reject.isPending}
           >
+            Cancel
+          </Button>
 
           <Button variant="danger" onclick={() => doReject(cmd.id)} disabled={$reject.isPending}>
             {#if $reject.isPending}

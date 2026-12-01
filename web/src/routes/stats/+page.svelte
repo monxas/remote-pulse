@@ -318,9 +318,9 @@
             <ul class="space-y-1.5">
               {#each topUptime as h (h.hostname)}
                 <li class="flex items-center gap-2 text-xs">
-                  <span class="text-muted w-24 truncate font-mono" title={h.hostname}
-                    >{h.hostname}</span
-                  >
+                  <span class="text-muted w-24 truncate font-mono" title={h.hostname}>
+                    {h.hostname}
+                  </span>
 
                   <span
                     class="bg-subtle relative h-3 flex-1 overflow-hidden rounded-sm"
@@ -355,8 +355,9 @@
             <ul class="space-y-1.5">
               {#each topActions as a (a.action)}
                 <li class="flex items-center gap-2 text-xs">
-                  <span class="text-muted w-40 truncate font-mono" title={a.action}>{a.action}</span
-                  >
+                  <span class="text-muted w-40 truncate font-mono" title={a.action}>
+                    {a.action}
+                  </span>
 
                   <span
                     class="bg-subtle relative h-3 flex-1 overflow-hidden rounded-sm"
