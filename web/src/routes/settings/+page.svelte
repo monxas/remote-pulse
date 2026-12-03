@@ -831,9 +831,9 @@
 <Dialog bind:open={bulkGroupDeleteOpen} onOpenChange={(o) => (bulkGroupDeleteOpen = o)}>
   <DialogContent>
     <DialogHeader>
-      <DialogTitle
-        >Delete {selectedGroups.length} group{selectedGroups.length === 1 ? '' : 's'}</DialogTitle
-      >
+      <DialogTitle>
+        Delete {selectedGroups.length} group{selectedGroups.length === 1 ? '' : 's'}
+      </DialogTitle>
       <DialogDescription>
         This cannot be undone. The selected groups are empty (no hosts) so each delete is safe.
       </DialogDescription>

@@ -59,8 +59,8 @@
 
       <span class="text-muted hidden flex-1 truncate text-xs md:inline" aria-hidden="true">
         {#each previewLabels as label, i (label)}
-          <span class="font-mono">{label}</span>{#if i < previewLabels.length - 1}<span
-              >,
+          <span class="font-mono">{label}</span>{#if i < previewLabels.length - 1}<span>
+              ,
             </span>{/if}
         {/each}
         {#if extra > 0}<span> +{extra} more</span>{/if}

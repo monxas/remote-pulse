@@ -196,8 +196,10 @@
                 download
                 data-testid="audit-export-csv"
                 class="hover:bg-subtle block px-3 py-2 text-sm"
-                onclick={() => (exportOpen = false)}>Export as CSV</a
+                onclick={() => (exportOpen = false)}
               >
+                Export as CSV
+              </a>
 
               <a
                 role="menuitem"
@@ -205,8 +207,10 @@
                 download
                 data-testid="audit-export-json"
                 class="hover:bg-subtle block px-3 py-2 text-sm"
-                onclick={() => (exportOpen = false)}>Export as JSON</a
+                onclick={() => (exportOpen = false)}
               >
+                Export as JSON
+              </a>
 
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
             </div>
@@ -331,8 +335,10 @@
         <button
           type="button"
           class="text-accent-text inline-flex min-h-11 items-center text-xs underline-offset-4 hover:underline sm:min-h-0"
-          onclick={clearFilters}>Clear filters</button
+          onclick={clearFilters}
         >
+          Clear filters
+        </button>
 
         <span class="text-muted text-xs" data-testid="audit-count">
           {#if $audit.isPending && !$audit.data}

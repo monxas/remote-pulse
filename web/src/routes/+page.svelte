@@ -111,9 +111,9 @@
             <span class="ml-1">
               Signed in as <span class="font-mono">{userStore.value.user_email}</span>
               {#if userStore.value.user_role}
-                <Badge variant="outline" class="ml-1 align-middle"
-                  >{userStore.value.user_role}</Badge
-                >
+                <Badge variant="outline" class="ml-1 align-middle">
+                  {userStore.value.user_role}
+                </Badge>
               {/if}
             </span>
           {/if}

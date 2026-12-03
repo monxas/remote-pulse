@@ -63,8 +63,10 @@
         <p class="text-muted mt-1 text-xs">
           on <a
             class="text-accent-text font-mono hover:underline"
-            href={resolve('/hosts/[id]', { id: command.host_id })}>{command.host_hostname}</a
+            href={resolve('/hosts/[id]', { id: command.host_id })}
           >
+            {command.host_hostname}
+          </a>
           ·
           <RelativeTime iso={command.issued_at} />
         </p>

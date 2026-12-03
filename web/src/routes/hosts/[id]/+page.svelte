@@ -119,9 +119,9 @@
           <HostStatusBadge status={host.status} lastSeenSecondsAgo={host.last_seen_seconds_ago} />
         </div>
         <div class="flex items-center gap-2">
-          <Button size="sm" data-testid="host-issue-command-btn" onclick={() => (issueOpen = true)}
-            >Issue command</Button
-          >
+          <Button size="sm" data-testid="host-issue-command-btn" onclick={() => (issueOpen = true)}>
+            Issue command
+          </Button>
 
           {#if live}
             <LiveBadge state={live.state} />
@@ -366,8 +366,10 @@
             variant="danger"
             size="sm"
             data-testid="host-delete-btn"
-            onclick={() => (deleteOpen = true)}>Delete host</Button
+            onclick={() => (deleteOpen = true)}
           >
+            Delete host
+          </Button>
         </div>
       </section>
 

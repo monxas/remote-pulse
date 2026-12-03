@@ -579,9 +579,9 @@
       <div class="space-y-3 py-4">
         <div class="block text-sm">
           <span class="mb-1 block font-medium">Webhook</span>
-          <code class="text-muted text-xs break-all" data-testid="wh-revealed-name"
-            >{revealed.name}</code
-          >
+          <code class="text-muted text-xs break-all" data-testid="wh-revealed-name">
+            {revealed.name}
+          </code>
         </div>
         <div class="block text-sm">
           <span class="mb-1 block font-medium">Secret</span>
