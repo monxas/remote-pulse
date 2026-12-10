@@ -68,17 +68,14 @@ updates:
     labels: [dependencies, server]
     commit-message:
       prefix: deps(server)
-    allow:
-      - dependency-name: '*'
-        update-types:
-          - version-update:semver-minor
-          - version-update:semver-patch
+    # Server majors run individually through the isolated enrollment/heartbeat pilot.
     groups:
       server-seguridad:
         applies-to: security-updates
         patterns: ['*']
       server-mantenimiento:
         applies-to: version-updates
+        update-types: [minor, patch]
         patterns: ['*']
 
   # --------------------------------------------------------------- SPA web
