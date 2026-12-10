@@ -166,3 +166,5 @@ body {
 :focus-visible {
   scroll-margin-top: 5rem;
 }
+
+/* CI component routing proof. */
