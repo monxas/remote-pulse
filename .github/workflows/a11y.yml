@@ -12,11 +12,7 @@ name: A11y baseline
 # gate.
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'web/**'
-      - '.github/workflows/a11y.yml'
+  workflow_call:
   workflow_dispatch: {}
 
 permissions:
