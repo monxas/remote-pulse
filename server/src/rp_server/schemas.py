@@ -549,3 +549,5 @@ class SelfCheckResponse(BaseModel):
 
     acknowledged: bool
     canary_state_updated: bool = False
+
+# CI shared contract routing proof.
