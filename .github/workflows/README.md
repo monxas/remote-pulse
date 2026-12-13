@@ -88,6 +88,26 @@ Instead of testing the full release workflow with `act`, prefer:
    # Delete test release and tag after verification
    ```
 
+## Component CI
+
+`ci.yml` plans component jobs once for pull requests to `main` and pushes to
+`main`. It compares the PR head to its merge base, or the two push endpoints.
+The routing rules live in [plan.py](../scripts/plan.py):
+
+- `web/` and `scripts/build_dashboard.sh`: SPA lint, type-check, unit tests,
+  build, axe and Lighthouse.
+- `server/`: server lint, migrations, tests and the enrollment/heartbeat pilot.
+- `agent/`: agent lint and tests on Linux, macOS and Windows.
+- Shared contract: public API routes, payload schemas, API compatibility and
+  signing, client-side API types/adapters, and the API reference/compatibility
+  docs. These paths activate all three components, even inside a component directory.
+- CI workflows/scripts, unmapped paths and missing or empty diffs run all
+  components. Other `docs/` changes run only the repository-wide scans.
+
+TruffleHog and Semgrep still run for every change. Bandit and Python dependency
+audits run only for the selected Python components. The individual axe,
+Lighthouse and pilot workflows can also be started manually.
+
 ## Workflow Maintenance
 
 - **Update runner versions**: When new Ubuntu/macOS/Windows runner images are available, update `runs-on` values in both workflows.

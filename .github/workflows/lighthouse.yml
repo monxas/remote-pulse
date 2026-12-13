@@ -16,11 +16,10 @@ name: Lighthouse CI
 # the flag so the bypass branch is dead-code-eliminated.
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'web/**'
-      - '.github/workflows/lighthouse.yml'
+  workflow_call:
+    secrets:
+      LHCI_GITHUB_APP_TOKEN:
+        required: false
   workflow_dispatch: {}
 
 permissions:

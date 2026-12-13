@@ -1,22 +1,8 @@
 name: Web
 
-# ADR-0009 Phase 0: lint + type-check + unit-test + build the SvelteKit
-# dashboard in `web/` whenever its source or the build helper changes.
-# Independent from the Python CI in `ci.yml` so a dashboard change can't
-# block server releases and vice versa.
+# ADR-0009 Phase 0: lint, type-check, unit-test and build the dashboard.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'web/**'
-      - 'scripts/build_dashboard.sh'
-      - '.github/workflows/web-ci.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'web/**'
-      - 'scripts/build_dashboard.sh'
-      - '.github/workflows/web-ci.yml'
+  workflow_call:
 
 permissions:
   contents: read

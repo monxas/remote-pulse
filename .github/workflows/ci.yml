@@ -7,7 +7,29 @@ on:
     branches: [main]
 
 jobs:
+  plan:
+    name: Plan component CI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      web: ${{ steps.plan.outputs.web }}
+      server: ${{ steps.plan.outputs.server }}
+      agent: ${{ steps.plan.outputs.agent }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 .github/scripts/plan.py
+
   lint-and-test-agent:
+    needs: plan
+    if: needs.plan.outputs.agent == 'true'
     name: Agent (Python ${{ matrix.python }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -42,6 +64,8 @@ jobs:
         run: uv run pytest -v
 
   lint-and-test-server:
+    needs: plan
+    if: needs.plan.outputs.server == 'true'
     name: Server
     runs-on: ubuntu-latest
     # Hoisted to job level: `rp_server.config` builds `Settings()` at import
@@ -108,6 +132,28 @@ jobs:
       - name: Pytest (Postgres-only — audit log immutability)
         run: uv run pytest -v -m postgres
 
+  build-web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    uses: ./.github/workflows/web-ci.yml
+
+  a11y:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    uses: ./.github/workflows/a11y.yml
+
+  lighthouse:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    uses: ./.github/workflows/lighthouse.yml
+    secrets:
+      LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+  dependency-pilot:
+    needs: plan
+    if: needs.plan.outputs.server == 'true'
+    uses: ./.github/workflows/dependency-pilot.yml
+
   secrets-scan:
     name: Secrets scan (trufflehog)
     runs-on: ubuntu-latest
@@ -137,6 +183,7 @@ jobs:
           extra_args: --only-verified
 
   security-scan:
+    needs: plan
     name: Security analysis (semgrep + bandit + dependency audit)
     runs-on: ubuntu-latest
     steps:
@@ -153,6 +200,7 @@ jobs:
           SEMGREP_RULES: p/security-audit p/owasp-top-ten p/python
 
       - name: Install uv
+        if: needs.plan.outputs.server == 'true' || needs.plan.outputs.agent == 'true'
         uses: astral-sh/setup-uv@v3
 
       # `uv pip install` needs a virtualenv that nothing here ever created, so
@@ -160,6 +208,7 @@ jobs:
       # standalone AST linter that needs none of the project deps, so run it as
       # a tool with `uvx` instead of trying to graft it into a project env.
       - name: Bandit scan (server)
+        if: needs.plan.outputs.server == 'true'
         working-directory: server
         run: uvx bandit@1.9.4 -r src/ -ll
 
@@ -175,18 +224,28 @@ jobs:
       #         suppressing it inline would have hidden it, so it is listed here.
       # Both need a decision from a human, not a lint fix.
       - name: Bandit scan (agent)
+        if: needs.plan.outputs.agent == 'true'
         working-directory: agent
         run: uvx bandit@1.9.4 -r src/ -ll -b bandit-baseline.json
 
       # Findings remain informative; missing/partial/error scans must fail CI.
       - name: Test dependency-audit report validation
+        if: needs.plan.outputs.server == 'true' || needs.plan.outputs.agent == 'true'
         run: python3 -B -m unittest discover -s .github/scripts -p 'test_audit_report.py' -v
 
       - name: Audit installed server and agent dependencies
+        if: needs.plan.outputs.server == 'true' || needs.plan.outputs.agent == 'true'
         shell: bash
+        env:
+          AUDIT_SERVER: ${{ needs.plan.outputs.server }}
+          AUDIT_AGENT: ${{ needs.plan.outputs.agent }}
         run: |
           mkdir -p audit-reports
           for project in server agent; do
+            if { [ "$project" = server ] && [ "$AUDIT_SERVER" != true ]; } ||
+               { [ "$project" = agent ] && [ "$AUDIT_AGENT" != true ]; }; then
+              continue
+            fi
             (
               cd "$project"
               if [ "$project" = server ]; then
@@ -211,7 +270,7 @@ jobs:
           done
 
       - name: Upload dependency-audit evidence
-        if: always()
+        if: always() && (needs.plan.outputs.server == 'true' || needs.plan.outputs.agent == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: dependency-audit-reports
