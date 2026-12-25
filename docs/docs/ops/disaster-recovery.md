@@ -75,7 +75,8 @@ Regardless of which path:
    on the Tailscale side but are not needed; clean them via the Tailscale
    admin console. Issue a fresh pool of 10 reusable enrollment keys.
 2. **Agents.** Nothing to do: they identify themselves with the `host_id` already in the restored
-   Postgres. A host missing from the backup needs a new enrollment.
+   Postgres. A host missing from the backup needs a new enrollment. A Windows host that was offline long enough to
+   leave the tailnet needs a key from the Tailscale admin console and `tailscale up`; do not enroll it again.
 3. **Verify** with:
    ```bash
    rp admin hosts
