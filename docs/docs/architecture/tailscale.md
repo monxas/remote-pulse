@@ -103,7 +103,7 @@ For every request that crosses the proxy, Tailscale daemon adds:
 FastAPI consumes these via a `tailscale_identity()` dependency. If the
 headers are missing, the request **did not come through `tailscale serve`**
 (i.e. someone hit `0.0.0.0:8443` directly) and is rejected with 401 unless
-the route is on the bootstrap allowlist (`/v1/enroll`, `/v1/agent/reauth`).
+the route is on the bootstrap allowlist (`/v1/enroll`).
 
 ## Bootstrap auth-keys
 

@@ -43,7 +43,7 @@ sequenceDiagram
 
 After step 13 the host is "alive" in the fleet. Subsequent traffic stays on
 the tailnet; the public `rp.monxas.casa` endpoint is only used for
-`/v1/enroll` and `/v1/agent/reauth`.
+`/v1/enroll`.
 
 ## Component view
 
