@@ -264,7 +264,6 @@ rp admin hosts
 rp admin commands --host=pmx-50 --since=1h
 rp admin upgrade prod --canary=1
 rp admin invite hermano@example.com --group=family
-rp admin reauth pmx-50
 rp admin compat
 rp admin clock-skew
 ```

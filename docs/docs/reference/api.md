@@ -54,23 +54,6 @@ Consumes an enrollment JWT and returns a Tailscale auth-key.
 - `401` — token invalid, expired or consumed.
 - `429` — rate-limit on `/v1/enroll` (Caddy: 10 req/min/IP).
 
-### `POST /v1/agent/reauth` — bootstrap
-
-Re-issue a session token without full re-enrollment, after a server
-restore.
-
-**Request:**
-
-```json
-{
-  "host_id": "550e8400-...",
-  "last_known_server_pubkey": "ssh-ed25519 AAAA...",
-  "machine_fingerprint": "sha256:abc..."
-}
-```
-
-**Response 200:** same shape as `/v1/enroll`.
-
 ## Heartbeat
 
 ### `POST /v1/heartbeat`

@@ -30,7 +30,7 @@ in deployment-order.
     proxy that injects `Tailscale-User-Login` headers.
   - `uvicorn rp_server.main:app` — FastAPI app on `127.0.0.1:8080` (tailnet)
     and `0.0.0.0:8443` (public bootstrap-only).
-- **Public endpoints:** `/v1/enroll`, `/v1/agent/reauth` only. Everything
+- **Public endpoints:** `/v1/enroll` only. Everything
   else returns 401 if not via `tailscale serve`.
 - **Modules:** `routers/{enroll,heartbeat,hosts,keys,metrics,admin}.py`.
 

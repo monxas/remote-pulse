@@ -73,3 +73,11 @@ async def test_enroll_token_reuse(client: AsyncClient, enrollment_token: str) ->
     response2 = await client.post("/v1/enroll", json=payload)
     assert response2.status_code == 403
     assert "exhausted" in response2.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_agent_reauth_route_is_gone(client: AsyncClient) -> None:
+    """The unused re-authentication route must not come back by accident."""
+    response = await client.post("/v1/agent/reauth", json={})
+
+    assert response.status_code == 404
